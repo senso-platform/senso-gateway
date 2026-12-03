@@ -1,0 +1,22 @@
+@startuml
+title Регистрация IoT-устройства
+
+actor "IoT-устройство" as Device
+participant "Сервис регистрации" as Reg
+database "Реестр устройств" as Registry
+
+Device -> Reg: HTTPS POST /devices/register\n device_uid, type, token
+Reg -> Registry: Проверить token и device_uid
+
+alt данные корректны и device_uid уникален
+    Registry --> Reg: OK
+    Reg -> Reg: Сформировать IoT-ID\nи access_key
+    Reg -> Registry: Сохранить устройство\nstatus = ACTIVE
+    Registry --> Reg: OK
+    Reg --> Device: IoT-ID + access_key + ACTIVE
+else ошибка проверки
+    Registry --> Reg: Ошибка
+    Reg --> Device: Отказ + причина
+end
+
+@enduml

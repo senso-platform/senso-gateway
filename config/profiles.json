@@ -1,0 +1,16 @@
+{
+  "gatewayId": "gw-lab-main",
+  "version": "0.1",
+  "cooldownMs": 60000,
+  "stuckWindowMs": 300000,
+  "historyLimit": 512,
+  "stuckMinSamples": 5,
+  "devices": {
+    "sensor-001": {
+      "state": "ACTIVE", "periodMs": 5000,
+      "metrics": {
+        "temperature": {"unit": "Cel", "warningMin": 0, "warningMax": 80, "criticalMin": -10, "criticalMax": 100, "maxDelta": 10, "epsilon": 0.1}
+      }
+    }
+  }
+}

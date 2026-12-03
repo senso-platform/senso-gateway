@@ -1,0 +1,30 @@
+      Start  1: iotid_unit
+ 1/13 Test  #1: iotid_unit .......................   Passed    0.06 sec
+      Start  2: http_integration
+ 2/13 Test  #2: http_integration .................   Passed    3.64 sec
+      Start  3: https_integration
+ 3/13 Test  #3: https_integration ................   Passed    5.31 sec
+      Start  4: ids_unit
+ 4/13 Test  #4: ids_unit .........................   Passed    0.01 sec
+      Start  5: ids_integration
+ 5/13 Test  #5: ids_integration ..................   Passed    1.24 sec
+      Start  6: ids_contract
+ 6/13 Test  #6: ids_contract .....................   Passed    1.85 sec
+      Start  7: ids_multimetric
+ 7/13 Test  #7: ids_multimetric ..................   Passed    1.84 sec
+      Start  8: gateway_adapter
+ 8/13 Test  #8: gateway_adapter ..................   Passed    0.84 sec
+      Start  9: gateway_live_registry
+ 9/13 Test  #9: gateway_live_registry ............   Passed    1.25 sec
+      Start 10: gateway_outbox
+10/13 Test #10: gateway_outbox ...................   Passed    0.01 sec
+      Start 11: gateway_outbox_integration
+11/13 Test #11: gateway_outbox_integration .......   Passed    0.78 sec
+      Start 12: gateway_status_contract
+12/13 Test #12: gateway_status_contract ..........   Passed    0.73 sec
+      Start 13: gateway_inventory
+13/13 Test #13: gateway_inventory ................   Passed    1.32 sec
+
+100% tests passed, 0 tests failed out of 13
+
+Total Test time (real) =  18.88 sec

@@ -1,0 +1,25 @@
+name: C++ gateway CI
+on: [push, pull_request]
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config libboost-dev libsqlite3-dev libssl-dev libjson-c-dev libcurl4-openssl-dev mosquitto mosquitto-clients mosquitto-dev libmosquitto-dev python3-venv openssl clang-format-18
+      - name: Install test dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+      - name: Google formatting
+        run: bash scripts/format-cpp.sh --check
+      - name: Configure and build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DPython3_EXECUTABLE="$PWD/.venv/bin/python3"
+          cmake --build build -j2
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

@@ -1,0 +1,185 @@
+openapi: 3.0.3
+info:
+  title: IoT-ID Service API (PoC)
+  version: 0.1.0
+  description: Реестр устройств, управление доступом и внутренние MQTT-хуки брокера.
+servers:
+  - url: https://localhost:8443
+paths:
+  /health/live:
+    get:
+      summary: Жив ли процесс
+      responses:
+        '200': {description: Процесс отвечает}
+  /health/ready:
+    get:
+      summary: Готовность сервиса и MQTT (если включён)
+      responses:
+        '200': {description: БД доступна; MQTT подключён и подписка подтверждена, если включён}
+        '503': {description: БД или включённый MQTT недоступны}
+  /api/v1/devices/register:
+    post:
+      summary: Зарегистрировать новое устройство (статус ACTIVE)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device_uid, type, protocol, token]
+              properties:
+                device_uid: {type: string, maxLength: 128}
+                type: {type: string, maxLength: 64}
+                protocol: {type: string, maxLength: 32}
+                token: {type: string, format: password}
+      responses:
+        '201':
+          description: Создано; access_key возвращается один раз
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  iot_id: {type: string, format: uuid}
+                  access_key: {type: string, writeOnly: true}
+                  state: {type: string, enum: [ACTIVE]}
+                  registered_at: {type: string, format: date-time}
+        '400': {description: Неверные поля}
+        '401': {description: Неверный регистрационный токен}
+        '409': {description: UID уже зарегистрирован}
+        '503': {description: БД недоступна}
+  /api/v1/internal/mqtt/authenticate:
+    post:
+      summary: Внутренняя проверка MQTT CONNECT и фиксация времени разрешения
+      security: [{BrokerBearer: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [iot_id, access_key]
+              properties:
+                iot_id: {type: string, format: uuid}
+                access_key: {type: string, format: password, writeOnly: true}
+      responses:
+        '200': {$ref: '#/components/responses/MqttDecision'}
+        '400': {description: Неверный запрос}
+        '401': {description: Неверный токен брокера}
+        '405': {description: Требуется POST}
+  /api/v1/internal/mqtt/authorize:
+    post:
+      summary: Внутренняя проверка допуска к MQTT PUBLISH
+      security: [{BrokerBearer: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [iot_id, topic]
+              properties:
+                iot_id: {type: string, format: uuid}
+                topic: {type: string}
+      responses:
+        '200': {$ref: '#/components/responses/MqttDecision'}
+        '400': {description: Неверный запрос}
+        '401': {description: Неверный токен брокера}
+        '405': {description: Требуется POST}
+  /api/v1/admin/devices:
+    get:
+      security: [{AdminBearer: []}]
+      summary: Список зарегистрированных и логически удалённых устройств
+      parameters:
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
+        - {name: offset, in: query, schema: {type: integer, minimum: 0, default: 0}}
+        - {name: state, in: query, schema: {type: string, enum: [ACTIVE, SUSPENDED, BLOCKED, DELETED]}}
+      responses:
+        '200': {description: JSON-объект с массивом devices}
+        '401': {description: Нет полномочий}
+  /api/v1/admin/events:
+    get:
+      security: [{AdminBearer: []}]
+      summary: Аудит операций
+      parameters:
+        - {name: iot_id, in: query, schema: {type: string, format: uuid}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
+        - {name: offset, in: query, schema: {type: integer, minimum: 0, default: 0}}
+      responses:
+        '200': {description: JSON-объект с массивом events}
+        '401': {description: Нет полномочий}
+  /api/v1/admin/devices/{iot_id}:
+    parameters:
+      - $ref: '#/components/parameters/DeviceId'
+    get:
+      security: [{AdminBearer: []}]
+      summary: Получить устройство
+      responses:
+        '200': {description: Объект устройства (без хеша ключа)}
+        '401': {description: Нет полномочий}
+        '404': {description: Устройство не найдено}
+    delete:
+      security: [{AdminBearer: []}]
+      summary: Логическое удаление (ACTIVE/SUSPENDED/BLOCKED → DELETED)
+      requestBody: {$ref: '#/components/requestBodies/Reason'}
+      responses:
+        '200': {description: Удалено логически}
+        '409': {description: Недопустимый переход}
+  /api/v1/admin/devices/{iot_id}/suspend:
+    parameters: [{$ref: '#/components/parameters/DeviceId'}]
+    post:
+      security: [{AdminBearer: []}]
+      summary: ACTIVE → SUSPENDED
+      requestBody: {$ref: '#/components/requestBodies/Reason'}
+      responses: {'200': {description: Изменено}, '409': {description: Недопустимый переход}}
+  /api/v1/admin/devices/{iot_id}/resume:
+    parameters: [{$ref: '#/components/parameters/DeviceId'}]
+    post:
+      security: [{AdminBearer: []}]
+      summary: SUSPENDED → ACTIVE
+      requestBody: {$ref: '#/components/requestBodies/Reason'}
+      responses: {'200': {description: Изменено}, '409': {description: Недопустимый переход}}
+  /api/v1/admin/devices/{iot_id}/block:
+    parameters: [{$ref: '#/components/parameters/DeviceId'}]
+    post:
+      security: [{AdminBearer: []}]
+      summary: ACTIVE/SUSPENDED → BLOCKED
+      requestBody: {$ref: '#/components/requestBodies/Reason'}
+      responses: {'200': {description: Изменено}, '409': {description: Недопустимый переход}}
+  /api/v1/admin/devices/{iot_id}/unblock:
+    parameters: [{$ref: '#/components/parameters/DeviceId'}]
+    post:
+      security: [{AdminBearer: []}]
+      summary: BLOCKED → ACTIVE
+      requestBody: {$ref: '#/components/requestBodies/Reason'}
+      responses: {'200': {description: Изменено}, '409': {description: Недопустимый переход}}
+components:
+  securitySchemes:
+    AdminBearer: {type: http, scheme: bearer}
+    BrokerBearer: {type: http, scheme: bearer}
+  responses:
+    MqttDecision:
+      description: Решение о допуске; allowed=false означает отказ
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [allowed]
+            properties:
+              allowed: {type: boolean}
+  parameters:
+    DeviceId:
+      name: iot_id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  requestBodies:
+    Reason:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [reason]
+            properties:
+              reason: {type: string, minLength: 1, maxLength: 256}

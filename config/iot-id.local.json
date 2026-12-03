@@ -1,0 +1,16 @@
+{
+  "host": "127.0.0.1",
+  "port": 8081,
+  "database": "./data/devices.db",
+  "default_owner": "lab",
+  "tls_cert": "",
+  "tls_key": "",
+  "mqtt": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 18883,
+    "tls": false,
+    "client_id": "iot-id-relay",
+    "forward_prefix": "gateway/input"
+  }
+}

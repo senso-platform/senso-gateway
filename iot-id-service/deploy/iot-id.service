@@ -1,0 +1,22 @@
+[Unit]
+Description=IoT-ID registry service
+After=network.target
+
+[Service]
+Type=simple
+User=iotid
+Group=iotid
+WorkingDirectory=/var/lib/iot-id
+EnvironmentFile=/etc/iot-id/secrets.env
+ExecStart=/usr/local/bin/iot-id-service --config /etc/iot-id/config.json
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/iot-id
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

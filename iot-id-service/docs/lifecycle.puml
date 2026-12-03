@@ -1,0 +1,38 @@
+@startuml
+title Жизненный цикл IoT-устройства
+
+[*] --> ACTIVE : успешная регистрация
+
+ACTIVE --> SUSPENDED : приостановить
+SUSPENDED --> ACTIVE : активировать
+
+ACTIVE --> BLOCKED : заблокировать
+SUSPENDED --> BLOCKED : заблокировать
+BLOCKED --> ACTIVE : разблокировать
+
+ACTIVE --> DELETED : удалить
+SUSPENDED --> DELETED : удалить
+BLOCKED --> DELETED : удалить
+
+DELETED --> [*]
+
+note right of ACTIVE
+  Подключение и передача
+  телеметрии разрешены
+end note
+
+note right of SUSPENDED
+  Передача данных запрещена
+  временно
+end note
+
+note right of BLOCKED
+  Подключение запрещено
+  до разблокировки
+end note
+
+note right of DELETED
+  Конечное состояние
+end note
+
+@enduml

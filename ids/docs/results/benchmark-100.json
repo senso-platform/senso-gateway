@@ -1,0 +1,35 @@
+{
+  "processed": 6000,
+  "rejected": 0,
+  "emittedTotal": 0,
+  "suppressed": 0,
+  "historyEvictions": 0,
+  "floodSaturations": 0,
+  "configOrStateChanges": 0,
+  "detectionsByCode": {},
+  "emittedByCode": {},
+  "emittedBySeverity": {},
+  "ingestLatency": {
+    "operations": 6000,
+    "sampleCount": 6000,
+    "p95Ms": 0.03986,
+    "p99Ms": 0.15963,
+    "maxMs": 2.685774
+  },
+  "tickLatency": {
+    "operations": 0,
+    "sampleCount": 0,
+    "p95Ms": 0.0,
+    "p99Ms": 0.0,
+    "maxMs": 0.0
+  },
+  "wallSeconds": 59.995202612,
+  "cpuSeconds": 0.335165,
+  "cpuPercentOneCore": 0.5586530012534063,
+  "peakRssKiB": 5312,
+  "rusagePeakRssKiB": 95756,
+  "requestedRate": 100,
+  "requestedSeconds": 60,
+  "deviceCount": 100,
+  "driverWallSeconds": 60.00239154999997
+}

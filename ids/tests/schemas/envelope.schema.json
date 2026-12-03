@@ -1,0 +1,14 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"https://senso.dev/schemas/mqtt/envelope.v1.json",
+ "type":"object","additionalProperties":false,
+ "required":["schemaVersion","messageId","gatewayId","type","sentAt","bootId","payload"],
+ "properties":{
+  "schemaVersion":{"const":1},"messageId":{"type":"string","format":"uuid"},
+  "gatewayId":{"type":"string","pattern":"^[a-z0-9-]{3,64}$"},
+  "type":{"enum":["TELEMETRY","DEVICE_DISCOVERED","DEVICE_INVENTORY","SECURITY_EVENT","GATEWAY_STATUS"]},
+  "sentAt":{"type":"string","format":"date-time"},"bootId":{"type":"string","pattern":"^[A-Za-z0-9_-]{8,64}$"},
+  "seq":{"type":"integer","minimum":0},"payload":{"type":"object"},
+  "signature":{"default":null,"anyOf":[{"type":"null"},{"type":"object","additionalProperties":false,"required":["alg","kid","value"],"properties":{"alg":{"enum":["ed25519"]},"kid":{"type":"string","minLength":1,"maxLength":64},"value":{"type":"string","minLength":1,"maxLength":256}}}]}
+ }
+}

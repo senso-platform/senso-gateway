@@ -1,0 +1,28 @@
+{
+  "gatewayId": "gw-lab-main",
+  "version": "0.1-multimetric",
+  "cooldownMs": 60000,
+  "stuckWindowMs": 300000,
+  "historyLimit": 512,
+  "stuckMinSamples": 5,
+  "devices": {
+    "sensor-001": {
+      "state": "ACTIVE", "periodMs": 5000,
+      "metrics": {
+        "temperature": {"unit": "Cel", "warningMin": 0, "warningMax": 80, "criticalMin": -10, "criticalMax": 100, "maxDelta": 10, "epsilon": 0.1}
+      }
+    },
+    "sensor-002": {
+      "state": "ACTIVE", "periodMs": 5000,
+      "metrics": {
+        "humidity": {"unit": "%", "warningMin": 20, "warningMax": 80, "criticalMin": 0, "criticalMax": 100, "maxDelta": 15, "epsilon": 0.5}
+      }
+    },
+    "sensor-003": {
+      "state": "ACTIVE", "periodMs": 5000,
+      "metrics": {
+        "pressure": {"unit": "Pa", "warningMin": 95000, "warningMax": 105000, "criticalMin": 85000, "criticalMax": 110000, "maxDelta": 500, "epsilon": 5}
+      }
+    }
+  }
+}

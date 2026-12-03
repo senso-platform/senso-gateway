@@ -1,0 +1,10 @@
+/build*/
+/.env
+/registry.json
+/messages.jsonl
+/input.jsonl
+.venv/
+data/
+*.db
+*.db-wal
+*.db-shm

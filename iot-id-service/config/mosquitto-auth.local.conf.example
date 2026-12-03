@@ -1,0 +1,14 @@
+# LOCAL DEMONSTRATION ONLY: listener is restricted to 127.0.0.1.
+# Replace the absolute .so path before running. Start this broker manually,
+# with the required IOTID_MQTT_HOOK_TOKEN, IOTID_BROKER_RELAY_PASSWORD,
+# IOTID_BROKER_GATEWAY_PASSWORD environment variables.
+listener 18883 127.0.0.1
+allow_anonymous false
+persistence false
+plugin /ABSOLUTE/PATH/TO/build-mqtt/iotid-mosquitto-auth.so
+plugin_opt_api_base http://127.0.0.1:8080
+plugin_opt_relay_username iot-id-relay
+plugin_opt_relay_client_id iot-id-relay
+plugin_opt_gateway_username gateway-test
+plugin_opt_gateway_client_id gateway-test
+plugin_opt_forward_prefix gateway/input

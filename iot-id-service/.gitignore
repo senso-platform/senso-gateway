@@ -1,0 +1,8 @@
+build/
+build-*/
+data/
+.env
+config/server.crt
+config/server.key
+*.user
+*.log
