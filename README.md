@@ -79,6 +79,7 @@ ctest --test-dir build --output-on-failure
 
 ## Документация
 
+- [Интеграция с настоящим backend и демонстрация](docs/backend-integration.md)
 - [Архитектура и контракты](docs/architecture.md)
 - [Развёртывание и подключение к платформе](docs/deployment.md)
 - [Тестирование и ограничения](docs/verification.md)
